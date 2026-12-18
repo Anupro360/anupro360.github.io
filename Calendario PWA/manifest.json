@@ -1,0 +1,17 @@
+{
+  "name": "Calendario Musical BadCraker 2026-2027",
+  "short_name": "Calendario BC",
+  "description": "Calendario chileno con feriados, santoral, fases lunares, anotaciones y música.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23111'/><text x='50%' y='58%' font-size='48' text-anchor='middle' fill='%23e63946' font-family='Arial,sans-serif' font-weight='bold'>BC</text></svg>",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
