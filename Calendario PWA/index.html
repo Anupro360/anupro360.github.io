@@ -63,14 +63,9 @@
       color: #e4e4e7;
     }
 
-    .brand span {
-      color: var(--accent);
-    }
+    .brand span { color: var(--accent); }
 
-    .top-actions {
-      display: flex;
-      gap: 6px;
-    }
+    .top-actions { display: flex; gap: 6px; }
 
     .icon-btn {
       background: #27272a;
@@ -83,11 +78,9 @@
       font-weight: 600;
     }
 
-    .icon-btn:active {
-      transform: scale(0.96);
-    }
+    .icon-btn:active { transform: scale(0.96); }
 
-    /* Radar Banner (Hoy / Mañana) */
+    /* Radar Banner */
     .radar-banner {
       width: 100%;
       max-width: 480px;
@@ -100,13 +93,8 @@
       display: none;
     }
 
-    .radar-banner.active {
-      display: block;
-    }
-
-    .radar-banner strong {
-      color: #ffccd5;
-    }
+    .radar-banner.active { display: block; }
+    .radar-banner strong { color: #ffccd5; }
 
     /* Search & Controls */
     .controls {
@@ -166,23 +154,42 @@
       opacity: 0;
     }
 
-    /* Top Cover Artwork */
+    /* Top Cover Artwork with Photo Support */
     .cover {
-      height: 220px;
+      height: 250px;
       position: relative;
-      padding: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       color: #fff;
       overflow: hidden;
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+    }
+
+    .cover-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      z-index: 0;
     }
 
     .cover::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 80% 20%, rgba(255,255,255,0.14), transparent 55%);
+      background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.32) 0%,
+        rgba(0, 0, 0, 0.15) 38%,
+        rgba(0, 0, 0, 0.85) 100%
+      );
+      z-index: 1;
       pointer-events: none;
     }
 
@@ -191,26 +198,47 @@
       justify-content: space-between;
       align-items: center;
       z-index: 2;
+      gap: 6px;
+    }
+
+    .cover-center-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .badge {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 800;
-      letter-spacing: 1.2px;
+      letter-spacing: 1px;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.62);
       border: 1px solid rgba(255, 255, 255, 0.25);
     }
 
+    .cover-action-btn {
+      background: rgba(0, 0, 0, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .nav-arrow {
-      background: rgba(0, 0, 0, 0.5);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.3);
       color: #fff;
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      font-size: 1rem;
+      font-size: 1.1rem;
       font-weight: bold;
       cursor: pointer;
     }
@@ -220,26 +248,28 @@
     }
 
     .cover-artist {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       text-transform: uppercase;
       letter-spacing: 2px;
-      opacity: 0.9;
-      font-weight: 700;
+      opacity: 0.95;
+      font-weight: 800;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.8);
     }
 
     .cover-song {
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       font-weight: 900;
       line-height: 1.1;
       margin: 4px 0 6px;
-      text-shadow: 0 3px 10px rgba(0,0,0,0.6);
+      text-shadow: 0 3px 10px rgba(0,0,0,0.9);
     }
 
     .cover-quote {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-style: italic;
-      opacity: 0.85;
-      max-width: 90%;
+      opacity: 0.9;
+      max-width: 95%;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.9);
     }
 
     /* Wire-O Spiral Binding */
@@ -307,9 +337,7 @@
       margin-bottom: 14px;
     }
 
-    .spotify-info {
-      overflow: hidden;
-    }
+    .spotify-info { overflow: hidden; }
 
     .spotify-title {
       font-size: 0.85rem;
@@ -346,9 +374,7 @@
       margin-bottom: 6px;
     }
 
-    .weekdays .sun {
-      color: #e63946;
-    }
+    .weekdays .sun { color: #e63946; }
 
     .days-grid {
       display: grid;
@@ -370,21 +396,12 @@
       transition: transform 0.1s ease, border-color 0.2s;
     }
 
-    .day-cell:active {
-      transform: scale(0.95);
-    }
-
-    .day-cell.empty {
-      border: none;
-      cursor: default;
-    }
-
-    .day-cell.today {
-      border: 2px solid var(--accent);
-    }
+    .day-cell:active { transform: scale(0.95); }
+    .day-cell.empty { border: none; cursor: default; }
+    .day-cell.today { border: 2px solid var(--accent); }
 
     .day-cell.holiday {
-      background: rgba(230, 57, 70, 0.08);
+      background: rgba(230, 57, 70, 0.09);
       border-color: rgba(230, 57, 70, 0.35);
     }
 
@@ -400,9 +417,7 @@
     }
 
     .day-cell.sunday .day-num,
-    .day-cell.holiday .day-num {
-      color: #e63946;
-    }
+    .day-cell.holiday .day-num { color: #e63946; }
 
     .moon-icon {
       font-size: 0.65rem;
@@ -425,12 +440,12 @@
     .holiday-tag {
       font-size: 0.56rem;
       color: #e63946;
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.05;
+      white-space: nowrap;
       overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
+      text-overflow: ellipsis;
+      text-align: center;
     }
 
     /* Footer inside card */
@@ -467,11 +482,11 @@
       cursor: pointer;
     }
 
-    /* Modal */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.75);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -479,9 +494,7 @@
       padding: 12px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal {
       width: 100%;
@@ -495,10 +508,7 @@
       overflow-y: auto;
     }
 
-    .modal h3 {
-      font-size: 1.15rem;
-      margin-bottom: 6px;
-    }
+    .modal h3 { font-size: 1.15rem; margin-bottom: 6px; }
 
     .modal-meta {
       font-size: 0.8rem;
@@ -527,10 +537,7 @@
       font-size: 0.86rem;
     }
 
-    .modal textarea {
-      min-height: 70px;
-      resize: vertical;
-    }
+    .modal textarea { min-height: 70px; resize: vertical; }
 
     .check-row {
       display: flex;
@@ -611,9 +618,14 @@
   <main class="calendar-stage">
     <article class="calendar-card" id="calendarCard">
       <div class="cover" id="coverSection">
+        <img id="coverImg" class="cover-img" alt="Portada del mes" />
         <div class="cover-top">
           <button class="nav-arrow" id="prevBtn" aria-label="Mes anterior">‹</button>
-          <span class="badge" id="coverBadge">EDICIÓN</span>
+          <div class="cover-center-tools">
+            <span class="badge" id="coverBadge">EDICIÓN</span>
+            <button class="cover-action-btn" id="btnUploadCover" title="Cambiar foto desde galería">📷</button>
+            <button class="cover-action-btn" id="btnEditSong" title="Editar canción del mes">✏️</button>
+          </div>
           <button class="nav-arrow" id="nextBtn" aria-label="Mes siguiente">›</button>
         </div>
         <div class="cover-bottom">
@@ -622,6 +634,8 @@
           <div class="cover-quote" id="coverQuote"></div>
         </div>
       </div>
+
+      <input type="file" id="coverFileInput" accept="image/*" style="display:none" />
 
       <div class="spiral-bar" aria-hidden="true">
         <div class="ring"></div><div class="ring"></div><div class="ring"></div>
@@ -658,8 +672,8 @@
   </main>
 
   <section class="bottom-tools">
-    <button class="tool-btn" id="btnExport">💾 Respaldar notas </button>
-    <button class="tool-btn" id="btnImport">📂 Restaurar notas </button>
+    <button class="tool-btn" id="btnExport">💾 Respaldar notas (.json)</button>
+    <button class="tool-btn" id="btnImport">📂 Restaurar notas (.json)</button>
     <input type="file" id="importFile" accept=".json" style="display:none" />
   </section>
 
@@ -698,19 +712,51 @@
     </div>
   </div>
 
+  <!-- Modal editar tema del mes -->
+  <div class="modal-backdrop" id="songModal">
+    <div class="modal">
+      <h3 id="songModalTitle">Editar tema del mes</h3>
+      <div class="modal-meta">Personaliza la canción, banda o frase de este mes. Se guarda en tu dispositivo.</div>
+
+      <label for="editSongName">Canción</label>
+      <input type="text" id="editSongName" placeholder="Nombre de la canción" />
+
+      <label for="editArtistName">Artista / Banda</label>
+      <input type="text" id="editArtistName" placeholder="Nombre de la banda" />
+
+      <label for="editQuote">Frase</label>
+      <input type="text" id="editQuote" placeholder="Frase o descripción corta" />
+
+      <label for="editBadge">Etiqueta (ej. METAL, CLÁSICO)</label>
+      <input type="text" id="editBadge" placeholder="Etiqueta" />
+
+      <div class="modal-actions">
+        <button class="btn-primary" id="saveSongBtn">Guardar tema</button>
+        <button class="btn-danger" id="resetSongBtn">Restaurar original</button>
+        <button class="btn-secondary" id="closeSongModalBtn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'badcraker_cal_notes_v1';
+    const CUSTOM_COVERS_KEY = 'badcraker_custom_covers_v1';
+    const CUSTOM_SONGS_KEY = 'badcraker_custom_songs_v1';
+
     let appData = null;
     let currentIndex = 0;
     let notes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    let customCovers = JSON.parse(localStorage.getItem(CUSTOM_COVERS_KEY) || '{}');
+    let customSongs = JSON.parse(localStorage.getItem(CUSTOM_SONGS_KEY) || '{}');
     let selectedDateKey = null;
 
     const card = document.getElementById('calendarCard');
     const monthSelect = document.getElementById('monthSelect');
     const searchInput = document.getElementById('searchInput');
     const dayModal = document.getElementById('dayModal');
+    const songModal = document.getElementById('songModal');
+    const coverImg = document.getElementById('coverImg');
 
-    // Cálculo aproximado de fase lunar
     function getMoonPhase(year, month, day) {
       let c = 0, e = 0, jd = 0, b = 0;
       if (month < 3) { year--; month += 12; }
@@ -738,6 +784,18 @@
 
     function formatKey(y, m, d) {
       return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function getEffectiveMonth(mData) {
+      const override = customSongs[mData.id] || {};
+      return {
+        ...mData,
+        song: override.song || mData.song,
+        artist: override.artist || mData.artist,
+        quote: override.quote !== undefined ? override.quote : mData.quote,
+        badge: override.badge || mData.badge,
+        spotifyQuery: override.song ? `${override.song} ${override.artist || mData.artist}` : mData.spotifyQuery
+      };
     }
 
     function saveNotes() {
@@ -784,14 +842,29 @@
     }
 
     function renderMonth(index, direction = null) {
-      const mData = appData.months[index];
+      const mData = getEffectiveMonth(appData.months[index]);
       const applyRender = () => {
         document.documentElement.style.setProperty('--accent', mData.accent);
-        document.getElementById('coverSection').style.background = mData.bgGrad;
+        const coverEl = document.getElementById('coverSection');
+        coverEl.style.background = mData.bgGrad;
+
+        // Prioridad: foto subida por el usuario -> archivo en img/ -> degradado de respaldo
+        const customImg = customCovers[mData.id];
+        if (customImg) {
+          coverImg.src = customImg;
+          coverImg.style.display = 'block';
+        } else if (mData.image) {
+          coverImg.src = mData.image;
+          coverImg.style.display = 'block';
+          coverImg.onerror = () => { coverImg.style.display = 'none'; };
+        } else {
+          coverImg.style.display = 'none';
+        }
+
         document.getElementById('coverBadge').textContent = mData.badge;
         document.getElementById('coverArtist').textContent = mData.artist;
         document.getElementById('coverSong').textContent = mData.song;
-        document.getElementById('coverQuote').textContent = `"${mData.quote}"`;
+        document.getElementById('coverQuote').textContent = mData.quote ? `"${mData.quote}"` : '';
         document.getElementById('monthTitle').textContent = mData.name;
         document.getElementById('yearLabel').textContent = mData.year;
 
@@ -830,12 +903,14 @@
           if (holiday) cell.classList.add('holiday');
           if (dateKey === todayKey) cell.classList.add('today');
 
+          const shortLabel = holiday ? (holiday.short || holiday.name) : '';
+
           cell.innerHTML = `
             <div class="day-top">
               <span class="day-num">${d}</span>
               <span class="moon-icon" title="${moon.name}">${moon.icon}</span>
             </div>
-            ${holiday ? `<div class="holiday-tag">${holiday.irrenunciable ? '★ ' : ''}${holiday.name}</div>` : ''}
+            ${holiday ? `<div class="holiday-tag">${holiday.irrenunciable ? '★ ' : ''}${shortLabel}</div>` : ''}
             <div class="day-dots">
               ${note ? `<span class="dot" style="background:${note.category || '#3b82f6'}"></span>` : ''}
             </div>
@@ -916,7 +991,65 @@
       a.click();
     }
 
-    // Event Listeners
+    // Subir imagen personalizada desde galería
+    document.getElementById('btnUploadCover').addEventListener('click', () => {
+      document.getElementById('coverFileInput').click();
+    });
+
+    document.getElementById('coverFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const mId = appData.months[currentIndex].id;
+        customCovers[mId] = reader.result;
+        try {
+          localStorage.setItem(CUSTOM_COVERS_KEY, JSON.stringify(customCovers));
+          renderMonth(currentIndex);
+        } catch {
+          alert('La imagen es muy pesada para guardarla en el navegador. Intenta con una foto más liviana.');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Editar tema del mes
+    document.getElementById('btnEditSong').addEventListener('click', () => {
+      const mData = getEffectiveMonth(appData.months[currentIndex]);
+      document.getElementById('songModalTitle').textContent = `Editar tema: ${mData.name} ${mData.year}`;
+      document.getElementById('editSongName').value = mData.song;
+      document.getElementById('editArtistName').value = mData.artist;
+      document.getElementById('editQuote').value = mData.quote;
+      document.getElementById('editBadge').value = mData.badge;
+      songModal.classList.add('open');
+    });
+
+    document.getElementById('saveSongBtn').addEventListener('click', () => {
+      const mId = appData.months[currentIndex].id;
+      customSongs[mId] = {
+        song: document.getElementById('editSongName').value.trim(),
+        artist: document.getElementById('editArtistName').value.trim(),
+        quote: document.getElementById('editQuote').value.trim(),
+        badge: document.getElementById('editBadge').value.trim()
+      };
+      localStorage.setItem(CUSTOM_SONGS_KEY, JSON.stringify(customSongs));
+      renderMonth(currentIndex);
+      songModal.classList.remove('open');
+    });
+
+    document.getElementById('resetSongBtn').addEventListener('click', () => {
+      const mId = appData.months[currentIndex].id;
+      delete customSongs[mId];
+      delete customCovers[mId];
+      localStorage.setItem(CUSTOM_SONGS_KEY, JSON.stringify(customSongs));
+      localStorage.setItem(CUSTOM_COVERS_KEY, JSON.stringify(customCovers));
+      renderMonth(currentIndex);
+      songModal.classList.remove('open');
+    });
+
+    document.getElementById('closeSongModalBtn').addEventListener('click', () => songModal.classList.remove('open'));
+
+    // Navegación
     document.getElementById('prevBtn').addEventListener('click', () => {
       currentIndex = (currentIndex - 1 + appData.months.length) % appData.months.length;
       renderMonth(currentIndex, 'prev');
@@ -933,7 +1066,7 @@
       currentIndex = next;
     });
 
-    // Swipe táctil para Android
+    // Swipe táctil
     let touchStartX = 0;
     card.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
     card.addEventListener('touchend', (e) => {
@@ -949,15 +1082,16 @@
       }
     }, { passive: true });
 
-    // Buscador rápido
+    // Buscador
     searchInput.addEventListener('input', (e) => {
       const q = e.target.value.toLowerCase().trim();
       if (!q) return;
-      const idx = appData.months.findIndex(m =>
-        m.name.toLowerCase().includes(q) ||
-        m.song.toLowerCase().includes(q) ||
-        m.artist.toLowerCase().includes(q)
-      );
+      const idx = appData.months.findIndex(raw => {
+        const m = getEffectiveMonth(raw);
+        return m.name.toLowerCase().includes(q) ||
+               m.song.toLowerCase().includes(q) ||
+               m.artist.toLowerCase().includes(q);
+      });
       if (idx !== -1 && idx !== currentIndex) {
         currentIndex = idx;
         renderMonth(currentIndex, 'next');
@@ -1005,7 +1139,6 @@
       }
     });
 
-    // Respaldo y restauración JSON
     document.getElementById('btnExport').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(notes, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -1032,7 +1165,6 @@
       reader.readAsText(file);
     });
 
-    // Inicialización
     async function init() {
       const res = await fetch('data.json');
       appData = await res.json();
