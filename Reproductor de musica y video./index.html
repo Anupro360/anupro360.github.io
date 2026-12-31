@@ -4,12 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#050507" />
+  <title>Reproductor BADCRAKER</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./image/icon.png" />
+  <link rel="apple-touch-icon" href="./image/icon.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>BADCRAKER — Audio & Video Console</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./image/icon.svg" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Reproductor BADCRAKER" />
+
   <link rel="stylesheet" href="./styles.css" />
+  <!-- Librería ligera para leer Artista, Álbum, Género y Carátula -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js" defer></script>
 </head>
 <body>
   <div class="bg-glow"></div>
@@ -18,10 +25,10 @@
     <!-- HEADER -->
     <header class="glass-bar header">
       <div class="brand">
-        <img src="./image/icon.svg" alt="BADCRAKER" class="brand-icon" />
+        <img src="./image/icon.png" alt="BADCRAKER" class="brand-icon" />
         <div>
           <h1>BADCRAKER</h1>
-          <span class="subtitle">CYBER-GOTHIC PLAYER</span>
+          <span class="subtitle">REPRODUCTOR CYBER-GOTHIC</span>
         </div>
       </div>
 
@@ -49,10 +56,12 @@
           <canvas id="visualizer"></canvas>
           <div class="track-info">
             <div class="cover-box" id="cover-box">
-              <span class="cover-glyph">B</span>
+              <span class="cover-glyph" id="cover-glyph">B</span>
+              <img id="cover-img" class="cover-img" alt="Carátula" style="display:none" />
             </div>
             <h2 id="track-title">Sin pista cargada</h2>
             <p id="track-artist">Carga música local de tu celular</p>
+            <span id="track-meta" class="track-meta"></span>
           </div>
 
           <div class="progress-wrap">
@@ -74,20 +83,38 @@
         <div class="glass-panel loader-bar">
           <label class="action-btn primary">
             + CARGAR AUDIO
-            <input type="file" id="audio-input" accept="audio/*,.flac,.mp3,.wav,.ogg,.m4a,.aac" multiple hidden />
+            <input type="file" id="audio-input" accept="audio/*,.mp3,.flac,.wav,.ogg,.m4a,.aac,.wma,.opus,.alac,.ape" multiple hidden />
           </label>
-          <label class="action-btn">
-            CARPETA AUDIO
-            <input type="file" id="audio-folder-input" webkitdirectory directory multiple hidden />
-          </label>
+          <button type="button" id="btn-folder-audio" class="action-btn">CARPETA AUDIO</button>
+          <input type="file" id="audio-folder-fallback" webkitdirectory directory multiple hidden />
         </div>
 
-        <!-- Búsqueda y orden -->
+        <!-- Biblioteca con sub-filtros: Todas / Artistas / Géneros / Playlists -->
         <div class="glass-panel library-panel">
-          <div class="library-header">
-            <h3>Cola de Audio (<span id="audio-count">0</span>)</h3>
-            <input type="text" id="audio-search" class="glass-input" placeholder="Buscar pista..." />
+          <div class="sub-tabs">
+            <button class="sub-tab active" data-filter="all">Todas</button>
+            <button class="sub-tab" data-filter="artist">Artistas</button>
+            <button class="sub-tab" data-filter="genre">Géneros</button>
+            <button class="sub-tab" data-filter="playlist">Playlists</button>
           </div>
+
+          <div class="library-header">
+            <h3 id="library-title">Todas (<span id="audio-count">0</span>)</h3>
+            <input type="text" id="audio-search" class="glass-input" placeholder="Buscar..." />
+          </div>
+
+          <!-- Barra extra para crear playlist cuando estás en Playlists -->
+          <div id="playlist-controls" class="playlist-controls" style="display:none">
+            <input type="text" id="new-playlist-name" class="glass-input" placeholder="Nombre de la playlist..." />
+            <button type="button" id="btn-create-playlist" class="mini-btn primary-mini">+ Crear</button>
+          </div>
+
+          <!-- Chips de filtro activo (Artista / Género / Playlist seleccionada) -->
+          <div id="active-filter-bar" class="active-filter-bar" style="display:none">
+            <button type="button" id="btn-back-groups" class="mini-btn">← Volver</button>
+            <span id="active-filter-label" class="filter-label"></span>
+          </div>
+
           <ul id="audio-list" class="media-list">
             <li class="empty-msg">No hay archivos de audio cargados todavía.</li>
           </ul>
@@ -104,7 +131,7 @@
         <div class="glass-panel loader-bar">
           <label class="action-btn primary">
             + CARGAR VIDEO
-            <input type="file" id="video-input" accept="video/*,.mp4,.webm,.mov,.mkv" multiple hidden />
+            <input type="file" id="video-input" accept="video/*,.mp4,.webm,.mov,.mkv,.avi" multiple hidden />
           </label>
         </div>
 
@@ -154,6 +181,16 @@
       </section>
 
     </main>
+  </div>
+
+  <!-- BANNER INSTALACIÓN PWA -->
+  <div id="install-banner" class="install-banner">
+    <button type="button" id="install-close" class="install-close">✕</button>
+    <div class="install-body">
+      <h3>Instalar Reproductor BADCRAKER</h3>
+      <p>Agrega la app a tu pantalla de inicio para usarla sin conexión.</p>
+      <button type="button" id="btn-install-now" class="install-btn-action">INSTALAR APLICACIÓN</button>
+    </div>
   </div>
 
   <!-- Elemento de audio oculto -->

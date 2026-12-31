@@ -1,22 +1,28 @@
-// Registrar Service Worker para instalación PWA y uso offline
+// ===== SERVICE WORKER =====
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
 
-// Estado global
+// ===== ESTADO GLOBAL =====
 const audio = document.getElementById('audio-player');
 const video = document.getElementById('video-player');
 const canvas = document.getElementById('visualizer');
 const ctx = canvas.getContext('2d');
 
-let audioTracks = [];
+let audioTracks = [];     // { id, title, artist, album, genre, coverUrl, url }
 let videoTracks = [];
 let currentIndex = -1;
+let playQueue = [];       // índices de audioTracks
 let isShuffle = false;
 let isRepeat = false;
 let lyricsData = [];
+
+// Filtros y Playlists
+let currentFilter = 'all';       // 'all' | 'artist' | 'genre' | 'playlist'
+let selectedGroup = null;        // nombre de artista, género o playlist
+let playlists = JSON.parse(localStorage.getItem('badcraker_playlists') || '{}');
 
 // Web Audio API (EQ + Visualizador)
 let audioCtx, sourceNode, analyser;
@@ -31,10 +37,8 @@ const PRESETS = {
   dark:   [4, 3, 2, 1, -1, -2, -1, 1, 2, 1]
 };
 
-// ===== TEMAS (persistidos en localStorage) =====
-const savedTheme = localStorage.getItem('badcraker_theme') || 'crimson';
-applyTheme(savedTheme);
-
+// ===== TEMAS =====
+applyTheme(localStorage.getItem('badcraker_theme') || 'crimson');
 document.querySelectorAll('.theme-dot').forEach(dot => {
   dot.addEventListener('click', () => applyTheme(dot.dataset.setTheme));
 });
@@ -47,7 +51,7 @@ function applyTheme(theme) {
   });
 }
 
-// ===== PESTAÑAS =====
+// ===== PESTAÑAS PRINCIPALES =====
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -56,6 +60,38 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     document.getElementById(btn.dataset.tab).classList.add('active');
   });
 });
+
+// ===== SUB-PESTAÑAS (Todas / Artistas / Géneros / Playlists) =====
+document.querySelectorAll('.sub-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    selectedGroup = null;
+    renderAudioView();
+  });
+});
+
+document.getElementById('btn-back-groups').addEventListener('click', () => {
+  selectedGroup = null;
+  renderAudioView();
+});
+
+document.getElementById('btn-create-playlist').addEventListener('click', () => {
+  const input = document.getElementById('new-playlist-name');
+  const name = input.value.trim();
+  if (!name) return;
+  if (!playlists[name]) {
+    playlists[name] = [];
+    savePlaylists();
+  }
+  input.value = '';
+  renderAudioView();
+});
+
+function savePlaylists() {
+  localStorage.setItem('badcraker_playlists', JSON.stringify(playlists));
+}
 
 // ===== INICIALIZAR WEB AUDIO =====
 function initAudioEngine() {
@@ -87,7 +123,6 @@ function initAudioEngine() {
   drawVisualizer();
 }
 
-// ===== VISUALIZADOR =====
 function drawVisualizer() {
   requestAnimationFrame(drawVisualizer);
   if (!analyser) return;
@@ -110,47 +145,286 @@ function drawVisualizer() {
   }
 }
 
-// ===== CARGA DE AUDIO (SEPARADA) =====
-function addAudioFiles(fileList) {
-  const valid = Array.from(fileList).filter(f =>
-    f.type.startsWith('audio/') || /\.(mp3|flac|wav|ogg|m4a|aac)$/i.test(f.name)
-  );
-  valid.forEach(file => {
-    audioTracks.push({
-      name: file.name.replace(/\.[^/.]+$/, ''),
-      url: URL.createObjectURL(file)
-    });
-  });
-  renderAudioList();
-  if (currentIndex === -1 && audioTracks.length > 0) loadAudio(0, false);
+// ===== CARGA DE AUDIO (ARCHIVOS + CARPETA REAL ANDROID) =====
+const AUDIO_EXT_REGEX = /\.(mp3|flac|wav|ogg|m4a|aac|wma|opus|alac|ape)$/i;
+
+document.getElementById('audio-input').addEventListener('change', e => {
+  addAudioFiles(e.target.files);
+  e.target.value = '';
+});
+
+document.getElementById('audio-folder-fallback').addEventListener('change', e => {
+  addAudioFiles(e.target.files);
+  e.target.value = '';
+});
+
+document.getElementById('btn-folder-audio').addEventListener('click', async () => {
+  if ('showDirectoryPicker' in window) {
+    try {
+      const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
+      const files = [];
+      await scanDirectory(dirHandle, files);
+      if (files.length === 0) {
+        alert('No se encontraron archivos de audio compatibles en esa carpeta.');
+      } else {
+        addAudioFiles(files);
+      }
+      return;
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+    }
+  }
+  // Respaldo si el navegador no soporta showDirectoryPicker
+  document.getElementById('audio-folder-fallback').click();
+});
+
+async function scanDirectory(dirHandle, outFiles) {
+  for await (const entry of dirHandle.values()) {
+    if (entry.kind === 'file') {
+      const file = await entry.getFile();
+      if (file.type.startsWith('audio/') || AUDIO_EXT_REGEX.test(file.name)) {
+        outFiles.push(file);
+      }
+    } else if (entry.kind === 'directory') {
+      await scanDirectory(entry, outFiles);
+    }
+  }
 }
 
-document.getElementById('audio-input').addEventListener('change', e => addAudioFiles(e.target.files));
-document.getElementById('audio-folder-input').addEventListener('change', e => addAudioFiles(e.target.files));
-document.getElementById('audio-search').addEventListener('input', renderAudioList);
+function addAudioFiles(fileList) {
+  const valid = Array.from(fileList).filter(f =>
+    f.type.startsWith('audio/') || AUDIO_EXT_REGEX.test(f.name)
+  );
+  if (valid.length === 0) return;
 
-function renderAudioList() {
-  const query = document.getElementById('audio-search').value.toLowerCase();
+  valid.forEach(file => {
+    const cleanName = file.name.replace(/\.[^/.]+$/, '');
+    const track = {
+      id: `${file.name}_${file.size}`,
+      title: cleanName,
+      artist: 'Artista desconocido',
+      album: 'Álbum desconocido',
+      genre: 'Sin género',
+      coverUrl: null,
+      url: URL.createObjectURL(file)
+    };
+    const idx = audioTracks.push(track) - 1;
+    readMetadata(file, idx);
+  });
+
+  renderAudioView();
+  if (currentIndex === -1 && audioTracks.length > 0) {
+    loadAudio(0, false);
+  }
+}
+
+function readMetadata(file, idx) {
+  if (!window.jsmediatags) return;
+  window.jsmediatags.read(file, {
+    onSuccess: (tag) => {
+      const t = tag.tags || {};
+      const track = audioTracks[idx];
+      if (!track) return;
+      if (t.title) track.title = t.title;
+      if (t.artist) track.artist = t.artist;
+      if (t.album) track.album = t.album;
+      if (t.genre) track.genre = t.genre;
+      if (t.picture && t.picture.data && t.picture.format) {
+        const bytes = new Uint8Array(t.picture.data);
+        const blob = new Blob([bytes], { type: t.picture.format });
+        track.coverUrl = URL.createObjectURL(blob);
+      }
+      if (idx === currentIndex) updateNowPlayingUI(track);
+      renderAudioView();
+    },
+    onError: () => {}
+  });
+}
+
+document.getElementById('audio-search').addEventListener('input', renderAudioView);
+
+// ===== RENDERIZADO DE BIBLIOTECA =====
+function renderAudioView() {
   const list = document.getElementById('audio-list');
+  const titleEl = document.getElementById('library-title');
+  const plControls = document.getElementById('playlist-controls');
+  const filterBar = document.getElementById('active-filter-bar');
+  const filterLabel = document.getElementById('active-filter-label');
+  const query = document.getElementById('audio-search').value.toLowerCase();
+
   document.getElementById('audio-count').textContent = audioTracks.length;
+  plControls.style.display = (currentFilter === 'playlist' && !selectedGroup) ? 'flex' : 'none';
+  filterBar.style.display = selectedGroup ? 'flex' : 'none';
   list.innerHTML = '';
 
-  const filtered = audioTracks
-    .map((t, i) => ({ ...t, index: i }))
-    .filter(t => t.name.toLowerCase().includes(query));
-
-  if (filtered.length === 0) {
-    list.innerHTML = '<li class="empty-msg">Sin pistas que coincidan.</li>';
+  // Vista agrupada por Artistas
+  if (currentFilter === 'artist' && !selectedGroup) {
+    titleEl.innerHTML = `Artistas (<span id="audio-count">${audioTracks.length}</span>)`;
+    renderGroupList('artist', query, list);
     return;
   }
 
-  filtered.forEach(track => {
+  // Vista agrupada por Géneros
+  if (currentFilter === 'genre' && !selectedGroup) {
+    titleEl.innerHTML = `Géneros (<span id="audio-count">${audioTracks.length}</span>)`;
+    renderGroupList('genre', query, list);
+    return;
+  }
+
+  // Vista de Playlists
+  if (currentFilter === 'playlist' && !selectedGroup) {
+    titleEl.innerHTML = `Playlists`;
+    const names = Object.keys(playlists).filter(n => n.toLowerCase().includes(query));
+    if (names.length === 0) {
+      list.innerHTML = '<li class="empty-msg">Crea una playlist arriba para empezar.</li>';
+      return;
+    }
+    names.forEach(name => {
+      const li = document.createElement('li');
+      li.className = 'media-item';
+      li.innerHTML = `
+        <div class="item-main">
+          <span class="item-title">${name}</span>
+          <span class="item-sub">${playlists[name].length} canciones</span>
+        </div>
+        <div class="item-actions">
+          <button type="button" class="item-btn del-pl">Eliminar</button>
+        </div>
+      `;
+      li.querySelector('.item-main').addEventListener('click', () => {
+        selectedGroup = name;
+        renderAudioView();
+      });
+      li.querySelector('.del-pl').addEventListener('click', (e) => {
+        e.stopPropagation();
+        delete playlists[name];
+        savePlaylists();
+        renderAudioView();
+      });
+      list.appendChild(li);
+    });
+    return;
+  }
+
+  // Lista de canciones (Todas o filtrada por grupo/playlist)
+  let indices = audioTracks.map((_, i) => i);
+  if (selectedGroup) {
+    filterLabel.textContent = selectedGroup;
+    if (currentFilter === 'artist') {
+      indices = indices.filter(i => audioTracks[i].artist === selectedGroup);
+    } else if (currentFilter === 'genre') {
+      indices = indices.filter(i => audioTracks[i].genre === selectedGroup);
+    } else if (currentFilter === 'playlist') {
+      const ids = playlists[selectedGroup] || [];
+      indices = indices.filter(i => ids.includes(audioTracks[i].id));
+    }
+  }
+
+  indices = indices.filter(i => {
+    const t = audioTracks[i];
+    return t.title.toLowerCase().includes(query) ||
+           t.artist.toLowerCase().includes(query) ||
+           t.genre.toLowerCase().includes(query);
+  });
+
+  playQueue = indices;
+  titleEl.innerHTML = `${selectedGroup ? selectedGroup : 'Todas'} (<span id="audio-count">${indices.length}</span>)`;
+
+  if (indices.length === 0) {
+    list.innerHTML = '<li class="empty-msg">No hay canciones para mostrar.</li>';
+    return;
+  }
+
+  indices.forEach(idx => {
+    const t = audioTracks[idx];
     const li = document.createElement('li');
-    li.className = 'media-item' + (track.index === currentIndex ? ' active' : '');
-    li.textContent = track.name;
-    li.addEventListener('click', () => loadAudio(track.index, true));
+    li.className = 'media-item' + (idx === currentIndex ? ' active' : '');
+    const plActionLabel = (currentFilter === 'playlist' && selectedGroup) ? '−' : '+PL';
+    li.innerHTML = `
+      <div class="item-main">
+        <span class="item-title">${t.title}</span>
+        <span class="item-sub">${t.artist} · ${t.genre}</span>
+      </div>
+      <div class="item-actions">
+        <button type="button" class="item-btn pl-btn" title="Playlist">${plActionLabel}</button>
+      </div>
+    `;
+    li.querySelector('.item-main').addEventListener('click', () => loadAudio(idx, true));
+    li.querySelector('.pl-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (currentFilter === 'playlist' && selectedGroup) {
+        playlists[selectedGroup] = (playlists[selectedGroup] || []).filter(id => id !== t.id);
+        savePlaylists();
+        renderAudioView();
+      } else {
+        addTrackToPlaylistPrompt(t.id);
+      }
+    });
     list.appendChild(li);
   });
+}
+
+function renderGroupList(field, query, listEl) {
+  const counts = {};
+  audioTracks.forEach(t => {
+    const key = t[field] || (field === 'artist' ? 'Artista desconocido' : 'Sin género');
+    counts[key] = (counts[key] || 0) + 1;
+  });
+  const keys = Object.keys(counts)
+    .filter(k => k.toLowerCase().includes(query))
+    .sort((a, b) => a.localeCompare(b));
+
+  if (keys.length === 0) {
+    listEl.innerHTML = '<li class="empty-msg">Carga música para ver esta lista.</li>';
+    return;
+  }
+
+  keys.forEach(key => {
+    const li = document.createElement('li');
+    li.className = 'media-item';
+    li.innerHTML = `
+      <div class="item-main">
+        <span class="item-title">${key}</span>
+        <span class="item-sub">${counts[key]} canciones</span>
+      </div>
+    `;
+    li.addEventListener('click', () => {
+      selectedGroup = key;
+      renderAudioView();
+    });
+    listEl.appendChild(li);
+  });
+}
+
+function addTrackToPlaylistPrompt(trackId) {
+  const names = Object.keys(playlists);
+  const msg = names.length
+    ? `Escribe el nombre de la playlist (existentes: ${names.join(', ')}):`
+    : 'Escribe un nombre para crear tu primera playlist:';
+  const name = prompt(msg);
+  if (!name || !name.trim()) return;
+  const clean = name.trim();
+  if (!playlists[clean]) playlists[clean] = [];
+  if (!playlists[clean].includes(trackId)) playlists[clean].push(trackId);
+  savePlaylists();
+  alert(`Agregado a "${clean}"`);
+}
+
+function updateNowPlayingUI(track) {
+  document.getElementById('track-title').textContent = track.title;
+  document.getElementById('track-artist').textContent = track.artist;
+  document.getElementById('track-meta').textContent = track.genre !== 'Sin género' ? track.genre : '';
+
+  const img = document.getElementById('cover-img');
+  const glyph = document.getElementById('cover-glyph');
+  if (track.coverUrl) {
+    img.src = track.coverUrl;
+    img.style.display = 'block';
+    glyph.style.display = 'none';
+  } else {
+    img.style.display = 'none';
+    glyph.style.display = 'block';
+  }
 }
 
 function loadAudio(index, autoPlay = true) {
@@ -158,10 +432,9 @@ function loadAudio(index, autoPlay = true) {
   currentIndex = index;
   const track = audioTracks[index];
   audio.src = track.url;
-  document.getElementById('track-title').textContent = track.name;
-  document.getElementById('track-artist').textContent = 'BADCRAKER Local Audio';
-  renderAudioList();
-  updateMediaSession(track.name);
+  updateNowPlayingUI(track);
+  updateMediaSession(track);
+  renderAudioView();
 
   if (autoPlay) {
     initAudioEngine();
@@ -186,7 +459,10 @@ document.getElementById('btn-play').addEventListener('click', () => {
 document.getElementById('btn-next').addEventListener('click', playNext);
 document.getElementById('btn-prev').addEventListener('click', () => {
   if (audioTracks.length === 0) return;
-  loadAudio((currentIndex - 1 + audioTracks.length) % audioTracks.length, true);
+  const q = playQueue.length ? playQueue : audioTracks.map((_, i) => i);
+  const pos = q.indexOf(currentIndex);
+  const prevIdx = q[(pos - 1 + q.length) % q.length];
+  loadAudio(prevIdx, true);
 });
 
 document.getElementById('btn-shuffle').addEventListener('click', e => {
@@ -206,15 +482,17 @@ function playNext() {
     audio.play();
     return;
   }
-  const next = isShuffle
-    ? Math.floor(Math.random() * audioTracks.length)
-    : (currentIndex + 1) % audioTracks.length;
-  loadAudio(next, true);
+  const q = playQueue.length ? playQueue : audioTracks.map((_, i) => i);
+  if (isShuffle) {
+    loadAudio(q[Math.floor(Math.random() * q.length)], true);
+  } else {
+    const pos = q.indexOf(currentIndex);
+    loadAudio(q[(pos + 1) % q.length], true);
+  }
 }
 
 audio.addEventListener('ended', playNext);
 
-// Barra de progreso + letras
 const seekBar = document.getElementById('seek-bar');
 audio.addEventListener('timeupdate', () => {
   if (audio.duration) {
@@ -235,26 +513,24 @@ function formatTime(sec) {
   return `${m}:${s < 10 ? '0' : ''}${s}`;
 }
 
-// Media Session API (pantalla de bloqueo Android)
-function updateMediaSession(title) {
+function updateMediaSession(track) {
   if (!('mediaSession' in navigator)) return;
   navigator.mediaSession.metadata = new MediaMetadata({
-    title,
-    artist: 'BADCRAKER',
-    album: 'Local Vault'
+    title: track.title,
+    artist: track.artist,
+    album: track.album,
+    artwork: track.coverUrl ? [{ src: track.coverUrl }] : [{ src: './image/icon.png', sizes: '512x512', type: 'image/png' }]
   });
   navigator.mediaSession.setActionHandler('play', () => audio.play());
   navigator.mediaSession.setActionHandler('pause', () => audio.pause());
-  navigator.mediaSession.setActionHandler('previoustrack', () => {
-    loadAudio((currentIndex - 1 + audioTracks.length) % audioTracks.length, true);
-  });
+  navigator.mediaSession.setActionHandler('previoustrack', () => document.getElementById('btn-prev').click());
   navigator.mediaSession.setActionHandler('nexttrack', playNext);
 }
 
-// ===== CARGA DE VIDEO (SEPARADA) =====
+// ===== VIDEO =====
 document.getElementById('video-input').addEventListener('change', e => {
   const files = Array.from(e.target.files).filter(f =>
-    f.type.startsWith('video/') || /\.(mp4|webm|mov|mkv)$/i.test(f.name)
+    f.type.startsWith('video/') || /\.(mp4|webm|mov|mkv|avi)$/i.test(f.name)
   );
   files.forEach(file => {
     videoTracks.push({
@@ -270,7 +546,7 @@ function renderVideoList() {
   document.getElementById('video-count').textContent = videoTracks.length;
   list.innerHTML = '';
 
-  videoTracks.forEach((track, i) => {
+  videoTracks.forEach(track => {
     const li = document.createElement('li');
     li.className = 'media-item';
     li.textContent = track.name;
@@ -342,10 +618,9 @@ function parseLRC(text) {
   });
   const container = document.getElementById('lyrics-container');
   container.innerHTML = '';
-  lyricsData.forEach((line, i) => {
+  lyricsData.forEach(line => {
     const p = document.createElement('p');
     p.className = 'lyric-line';
-    p.dataset.idx = i;
     p.textContent = line.text || '♪';
     p.addEventListener('click', () => { audio.currentTime = line.time; });
     container.appendChild(p);
@@ -364,3 +639,43 @@ function syncLyrics(time) {
     if (isActive) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 }
+
+// ===== BANNER INSTALACIÓN PWA =====
+let deferredPrompt;
+const installBanner = document.getElementById('install-banner');
+const installBtn = document.getElementById('btn-install-now');
+const installClose = document.getElementById('install-close');
+
+function closeInstallBanner() {
+  if (installBanner) installBanner.style.display = 'none';
+  localStorage.setItem('badcraker_banner_dismissed', String(Date.now()));
+}
+
+if (installClose) installClose.addEventListener('click', closeInstallBanner);
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const dismissedAt = parseInt(localStorage.getItem('badcraker_banner_dismissed') || '0', 10);
+  if (Date.now() - dismissedAt > 7 * 86400000) {
+    installBanner.style.display = 'flex';
+  }
+});
+
+if (installBtn) {
+  installBtn.addEventListener('click', async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') closeInstallBanner();
+      deferredPrompt = null;
+    } else {
+      alert("Para instalar Reproductor BADCRAKER:\n\n• En Android (Chrome o Edge): Abre el menú (⋮) y selecciona 'Instalar aplicación'.");
+    }
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  closeInstallBanner();
+  deferredPrompt = null;
+});
