@@ -5,7 +5,7 @@ const ASSETS = [
   './styles.css',
   './app.js',
   './manifest.json',
-  './icon.svg'
+  './image/icon.svg'
 ];
 
 self.addEventListener('install', (event) => {
