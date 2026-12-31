@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#111111" />
   <title>Calendario Musical Chile 2026-2027 | BadCraker</title>
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
   <style>
     :root {
       --bg-app: #121214;
@@ -672,8 +674,8 @@
   </main>
 
   <section class="bottom-tools">
-    <button class="tool-btn" id="btnExport">💾 Respaldar notas </button>
-    <button class="tool-btn" id="btnImport">📂 Restaurar notas </button>
+    <button class="tool-btn" id="btnExport">💾 Respaldar notas (.json)</button>
+    <button class="tool-btn" id="btnImport">📂 Restaurar notas (.json)</button>
     <input type="file" id="importFile" accept=".json" style="display:none" />
   </section>
 
@@ -848,7 +850,6 @@
         const coverEl = document.getElementById('coverSection');
         coverEl.style.background = mData.bgGrad;
 
-        // Prioridad: foto subida por el usuario -> archivo en img/ -> degradado de respaldo
         const customImg = customCovers[mData.id];
         if (customImg) {
           coverImg.src = customImg;
@@ -991,7 +992,6 @@
       a.click();
     }
 
-    // Subir imagen personalizada desde galería
     document.getElementById('btnUploadCover').addEventListener('click', () => {
       document.getElementById('coverFileInput').click();
     });
@@ -1013,7 +1013,6 @@
       reader.readAsDataURL(file);
     });
 
-    // Editar tema del mes
     document.getElementById('btnEditSong').addEventListener('click', () => {
       const mData = getEffectiveMonth(appData.months[currentIndex]);
       document.getElementById('songModalTitle').textContent = `Editar tema: ${mData.name} ${mData.year}`;
@@ -1049,7 +1048,6 @@
 
     document.getElementById('closeSongModalBtn').addEventListener('click', () => songModal.classList.remove('open'));
 
-    // Navegación
     document.getElementById('prevBtn').addEventListener('click', () => {
       currentIndex = (currentIndex - 1 + appData.months.length) % appData.months.length;
       renderMonth(currentIndex, 'prev');
@@ -1066,7 +1064,6 @@
       currentIndex = next;
     });
 
-    // Swipe táctil
     let touchStartX = 0;
     card.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
     card.addEventListener('touchend', (e) => {
@@ -1082,7 +1079,6 @@
       }
     }, { passive: true });
 
-    // Buscador
     searchInput.addEventListener('input', (e) => {
       const q = e.target.value.toLowerCase().trim();
       if (!q) return;
