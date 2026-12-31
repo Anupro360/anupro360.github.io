@@ -1,4 +1,5 @@
-const CACHE_NAME = 'badcraker-v2';
+const APP_VERSION = 'v3.0';
+const CACHE_NAME = `badcraker-${APP_VERSION}`;
 const ASSETS = [
   './',
   './index.html',
@@ -9,10 +10,10 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  self.skipWaiting();
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
+  // No hacemos skipWaiting automático para poder mostrar la notificación de actualización
 });
 
 self.addEventListener('activate', (e) => {
@@ -22,6 +23,12 @@ self.addEventListener('activate', (e) => {
     )
   );
   return self.clients.claim();
+});
+
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('fetch', (e) => {

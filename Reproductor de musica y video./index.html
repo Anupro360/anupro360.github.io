@@ -7,7 +7,7 @@
   <title>Reproductor BADCRAKER</title>
 
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./image/icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./image/icon.png" />
   <link rel="apple-touch-icon" href="./image/icon.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -15,11 +15,16 @@
   <meta name="apple-mobile-web-app-title" content="Reproductor BADCRAKER" />
 
   <link rel="stylesheet" href="./styles.css" />
-  <!-- Librería ligera para leer Artista, Álbum, Género y Carátula -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js" defer></script>
 </head>
 <body>
   <div class="bg-glow"></div>
+
+  <!-- NOTIFICACIÓN DE ACTUALIZACIÓN -->
+  <div id="update-banner" class="update-banner" style="display:none">
+    <span id="update-text">Nueva versión disponible</span>
+    <button type="button" id="btn-update-now" class="mini-btn primary-mini">Actualizar</button>
+  </div>
 
   <div class="app-shell">
     <!-- HEADER -->
@@ -27,14 +32,18 @@
       <div class="brand">
         <img src="./image/icon.png" alt="BADCRAKER" class="brand-icon" />
         <div>
-          <h1>BADCRAKER</h1>
+          <h1>BADCRAKER <small class="ver-tag" id="ver-tag">v3.0</small></h1>
           <span class="subtitle">REPRODUCTOR CYBER-GOTHIC</span>
         </div>
       </div>
 
+      <!-- 6 TEMAS CYBERPUNK -->
       <div class="theme-switcher" title="Cambiar tema">
         <button class="theme-dot dot-crimson active" data-set-theme="crimson" aria-label="Crimson Gothic"></button>
-        <button class="theme-dot dot-cyber" data-set-theme="cyber" aria-label="Cyber Neon"></button>
+        <button class="theme-dot dot-cyber" data-set-theme="cyber" aria-label="Cyan Cyber"></button>
+        <button class="theme-dot dot-green" data-set-theme="green" aria-label="Verde Eléctrico"></button>
+        <button class="theme-dot dot-yellow" data-set-theme="yellow" aria-label="Amarillo Cyber"></button>
+        <button class="theme-dot dot-blue" data-set-theme="blue" aria-label="Azul Eléctrico"></button>
         <button class="theme-dot dot-obsidian" data-set-theme="obsidian" aria-label="Obsidian Chrome"></button>
       </div>
     </header>
@@ -47,7 +56,6 @@
       <button class="tab-btn" data-tab="lyrics-view">LETRAS</button>
     </nav>
 
-    <!-- CONTENIDO PRINCIPAL -->
     <main class="main-content">
 
       <!-- VISTA 1: AUDIO -->
@@ -79,10 +87,10 @@
           </div>
         </div>
 
-        <!-- Carga separada SOLO AUDIO -->
+        <!-- Carga de Audio (se guarda en la memoria interna de la app) -->
         <div class="glass-panel loader-bar">
           <label class="action-btn primary">
-            + CARGAR AUDIO
+            + CARGAR AUDIO(S)
             <input type="file" id="audio-input" accept="audio/*,.mp3,.flac,.wav,.ogg,.m4a,.aac,.wma,.opus,.alac,.ape" multiple hidden />
           </label>
           <button type="button" id="btn-folder-audio" class="action-btn">CARPETA AUDIO</button>
@@ -103,20 +111,20 @@
             <input type="text" id="audio-search" class="glass-input" placeholder="Buscar..." />
           </div>
 
-          <!-- Barra extra para crear playlist cuando estás en Playlists -->
+          <!-- Crear playlist -->
           <div id="playlist-controls" class="playlist-controls" style="display:none">
             <input type="text" id="new-playlist-name" class="glass-input" placeholder="Nombre de la playlist..." />
             <button type="button" id="btn-create-playlist" class="mini-btn primary-mini">+ Crear</button>
           </div>
 
-          <!-- Chips de filtro activo (Artista / Género / Playlist seleccionada) -->
+          <!-- Volver cuando estás dentro de un Artista / Género / Playlist -->
           <div id="active-filter-bar" class="active-filter-bar" style="display:none">
             <button type="button" id="btn-back-groups" class="mini-btn">← Volver</button>
             <span id="active-filter-label" class="filter-label"></span>
           </div>
 
           <ul id="audio-list" class="media-list">
-            <li class="empty-msg">No hay archivos de audio cargados todavía.</li>
+            <li class="empty-msg">No hay archivos de audio guardados todavía.</li>
           </ul>
         </div>
       </section>
@@ -193,9 +201,7 @@
     </div>
   </div>
 
-  <!-- Elemento de audio oculto -->
   <audio id="audio-player" preload="metadata"></audio>
-
   <script src="./app.js"></script>
 </body>
 </html>
