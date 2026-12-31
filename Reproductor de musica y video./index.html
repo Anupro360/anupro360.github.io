@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="crimson">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050507" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>BADCRAKER — Audio & Video Console</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="glass-bar header">
+      <div class="brand">
+        <img src="./icon.svg" alt="BADCRAKER" class="brand-icon" />
+        <div>
+          <h1>BADCRAKER</h1>
+          <span class="subtitle">CYBER-GOTHIC PLAYER</span>
+        </div>
+      </div>
+
+      <div class="theme-switcher" title="Cambiar tema">
+        <button class="theme-dot dot-crimson active" data-set-theme="crimson" aria-label="Crimson Gothic"></button>
+        <button class="theme-dot dot-cyber" data-set-theme="cyber" aria-label="Cyber Neon"></button>
+        <button class="theme-dot dot-obsidian" data-set-theme="obsidian" aria-label="Obsidian Chrome"></button>
+      </div>
+    </header>
+
+    <!-- NAVEGACIÓN PRINCIPAL -->
+    <nav class="glass-panel mode-tabs">
+      <button class="tab-btn active" data-tab="audio-view">AUDIO</button>
+      <button class="tab-btn" data-tab="video-view">VIDEO</button>
+      <button class="tab-btn" data-tab="eq-view">EQ / FX</button>
+      <button class="tab-btn" data-tab="lyrics-view">LETRAS</button>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+
+      <!-- VISTA 1: AUDIO -->
+      <section id="audio-view" class="view active">
+        <div class="glass-panel player-stage">
+          <canvas id="visualizer"></canvas>
+          <div class="track-info">
+            <div class="cover-box" id="cover-box">
+              <span class="cover-glyph">B</span>
+            </div>
+            <h2 id="track-title">Sin pista cargada</h2>
+            <p id="track-artist">Carga música local de tu celular</p>
+          </div>
+
+          <div class="progress-wrap">
+            <span id="current-time">0:00</span>
+            <input type="range" id="seek-bar" min="0" max="100" value="0" step="0.1" />
+            <span id="duration">0:00</span>
+          </div>
+
+          <div class="controls">
+            <button id="btn-shuffle" class="ctrl-btn" title="Aleatorio">⇄</button>
+            <button id="btn-prev" class="ctrl-btn" title="Anterior">⏮</button>
+            <button id="btn-play" class="ctrl-btn play-main" title="Reproducir / Pausar">▶</button>
+            <button id="btn-next" class="ctrl-btn" title="Siguiente">⏭</button>
+            <button id="btn-repeat" class="ctrl-btn" title="Repetir">↻</button>
+          </div>
+        </div>
+
+        <!-- Carga separada SOLO AUDIO -->
+        <div class="glass-panel loader-bar">
+          <label class="action-btn primary">
+            + CARGAR AUDIO
+            <input type="file" id="audio-input" accept="audio/*,.flac,.mp3,.wav,.ogg,.m4a,.aac" multiple hidden />
+          </label>
+          <label class="action-btn">
+            CARPETA AUDIO
+            <input type="file" id="audio-folder-input" webkitdirectory directory multiple hidden />
+          </label>
+        </div>
+
+        <!-- Búsqueda y orden -->
+        <div class="glass-panel library-panel">
+          <div class="library-header">
+            <h3>Cola de Audio (<span id="audio-count">0</span>)</h3>
+            <input type="text" id="audio-search" class="glass-input" placeholder="Buscar pista..." />
+          </div>
+          <ul id="audio-list" class="media-list">
+            <li class="empty-msg">No hay archivos de audio cargados todavía.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- VISTA 2: VIDEO -->
+      <section id="video-view" class="view">
+        <div class="glass-panel video-stage">
+          <video id="video-player" controls playsinline></video>
+          <p id="video-title" class="video-now">Sin video cargado</p>
+        </div>
+
+        <div class="glass-panel loader-bar">
+          <label class="action-btn primary">
+            + CARGAR VIDEO
+            <input type="file" id="video-input" accept="video/*,.mp4,.webm,.mov,.mkv" multiple hidden />
+          </label>
+        </div>
+
+        <div class="glass-panel library-panel">
+          <div class="library-header">
+            <h3>Biblioteca de Video (<span id="video-count">0</span>)</h3>
+          </div>
+          <ul id="video-list" class="media-list">
+            <li class="empty-msg">No hay videos cargados todavía.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- VISTA 3: ECUALIZADOR -->
+      <section id="eq-view" class="view">
+        <div class="glass-panel eq-panel">
+          <div class="eq-header">
+            <h3>Ecualizador 10 Bandas</h3>
+            <button id="eq-reset" class="mini-btn">Resetear</button>
+          </div>
+          <div class="presets-row">
+            <button class="preset-btn active" data-preset="flat">Flat</button>
+            <button class="preset-btn" data-preset="metal">Metal Punch</button>
+            <button class="preset-btn" data-preset="bass">Heavy Bass</button>
+            <button class="preset-btn" data-preset="live">Live Concert</button>
+            <button class="preset-btn" data-preset="guitar">Guitar Solo</button>
+            <button class="preset-btn" data-preset="dark">Acoustic Dark</button>
+          </div>
+          <div id="eq-sliders" class="eq-sliders"></div>
+        </div>
+      </section>
+
+      <!-- VISTA 4: LETRAS .LRC -->
+      <section id="lyrics-view" class="view">
+        <div class="glass-panel lyrics-panel">
+          <div class="lyrics-header">
+            <h3>Letras Sincronizadas (.LRC)</h3>
+            <label class="mini-btn">
+              Cargar .LRC
+              <input type="file" id="lrc-input" accept=".lrc,.txt" hidden />
+            </label>
+          </div>
+          <div id="lyrics-container" class="lyrics-box">
+            <p class="lyric-line muted">Carga un archivo .lrc para ver la letra sincronizada con el tema.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Elemento de audio oculto -->
+  <audio id="audio-player" preload="metadata"></audio>
+
+  <script src="./app.js"></script>
+</body>
+</html>
