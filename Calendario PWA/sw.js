@@ -1,4 +1,4 @@
-const CACHE_NAME = 'badcraker-cal-v3';
+const CACHE_NAME = 'badcraker-cal-v4';
 const ASSETS = [
   './',
   './index.html',
