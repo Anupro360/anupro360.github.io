@@ -1161,9 +1161,19 @@
       reader.readAsText(file);
     });
 
-    async function init() {
+        async function init() {
       const res = await fetch('data.json');
       appData = await res.json();
+
+      // Detectar automáticamente el mes y año actual del celular
+      const now = new Date();
+      const foundIndex = appData.months.findIndex(
+        m => m.year === now.getFullYear() && m.month === now.getMonth()
+      );
+      if (foundIndex !== -1) {
+        currentIndex = foundIndex;
+      }
+
       monthSelect.innerHTML = appData.months
         .map((m, i) => `<option value="${i}">${m.name} ${m.year}</option>`)
         .join('');
@@ -1175,7 +1185,6 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
     }
-
     init();
   </script>
 </body>
